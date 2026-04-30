@@ -1,19 +1,29 @@
+import os
 from polygon import WebSocketClient
 from polygon.websocket.models import WebSocketMessage, Feed, Market
 from typing import List
 
-client = WebSocketClient(
-	api_key="kV6pjIifN6xz1IQTYd27kq8TYDfy66wU",
-	feed=Feed.Delayed,
-	market=Market.Options
-	)
+# Load API key from environment variable
+api_key = os.getenv('POLYGON_API_KEY')
 
-# aggregates (per minute)
+if not api_key:
+    raise ValueError('POLYGON_API_KEY environment variable is not set')
+
+client = WebSocketClient(
+    api_key=api_key,
+    feed=Feed.Delayed,
+    market=Market.Options
+)
+
+# Subscribe to aggregates (per minute)
 client.subscribe("AM.*")
 
 def handle_msg(msgs: List[WebSocketMessage]):
+    """Handle incoming WebSocket messages"""
     for m in msgs:
         print(m)
 
-# print messages
+# Print messages
 client.run(handle_msg)
+
+# Made with Bob

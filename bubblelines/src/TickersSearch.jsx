@@ -1,8 +1,7 @@
-// src/components/TickerSearch.jsx
-import React, { useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
+import { useState, useEffect, useCallback } from 'react';
+import axiosInstance from './api/axiosConfig';
 
-// simple debounce helper
+// Simple debounce helper
 function useDebounce(value, delay) {
   const [debounced, setDebounced] = useState(value);
   useEffect(() => {
@@ -28,7 +27,7 @@ export default function TickerSearch() {
     setError(null);
 
     try {
-      const resp = await axios.get('/v3/reference/tickers', {
+      const resp = await axiosInstance.get('/v3/reference/tickers', {
         params: {
           market: 'stocks',
           search: searchTerm,
@@ -36,7 +35,6 @@ export default function TickerSearch() {
           order: 'asc',
           limit: 50,
           sort: 'ticker',
-          apiKey: 'kV6pjIifN6xz1IQTYd27kq8TYDfy66wU'
         }
       });
       setTickers(resp.data.results || []);
@@ -69,7 +67,7 @@ export default function TickerSearch() {
       {error && <p style={{ color: 'red' }}>Error: {error}</p>}
 
       {!loading && !error && tickers.length === 0 && debouncedQuery && (
-        <p>No results for “{debouncedQuery}”</p>
+        <p>No results for &ldquo;{debouncedQuery}&rdquo;</p>
       )}
 
       <ul style={{ listStyle: 'none', padding: 0 }}>
@@ -82,4 +80,10 @@ export default function TickerSearch() {
       </ul>
     </div>
   );
+}
+
+TickerSearch.propTypes = {
+  // Add props if needed in the future
 };
+
+// Made with Bob

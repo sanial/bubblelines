@@ -1,26 +1,32 @@
+import os
 import datetime
 import boto3
 from botocore.config import Config
 import pandas as pd
 
+# Load AWS credentials from environment variables
+aws_access_key_id = os.getenv('AWS_ACCESS_KEY_ID')
+aws_secret_access_key = os.getenv('AWS_SECRET_ACCESS_KEY')
+
+if not aws_access_key_id or not aws_secret_access_key:
+    raise ValueError('AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY environment variables must be set')
 
 # Initialize a session using your credentials
 session = boto3.Session(
-  aws_access_key_id='e1c082b1-a390-44f0-aacb-204a05f54e77',
-  aws_secret_access_key='kV6pjIifN6xz1IQTYd27kq8TYDfy66wU',
+    aws_access_key_id=aws_access_key_id,
+    aws_secret_access_key=aws_secret_access_key,
 )
 
 # Create a client with your session and specify the endpoint
 s3 = session.client(
-  's3',
-  endpoint_url='https://files.polygon.io',
-  config=Config(signature_version='s3v4'),
+    's3',
+    endpoint_url='https://files.polygon.io',
+    config=Config(signature_version='s3v4'),
 )
 
 # List Example
 # Initialize a paginator for listing objects
 paginator = s3.get_paginator('list_objects_v2')
-
 
 # Choose the appropriate prefix depending on the data you need:
 # - 'global_crypto' for global cryptocurrency data
@@ -31,11 +37,13 @@ paginator = s3.get_paginator('list_objects_v2')
 prefix = 'us_options_opra'  # Example: Change this prefix to match your data need
 
 # List objects using the selected prefix
+print(f"Listing files with prefix: {prefix}")
 for page in paginator.paginate(Bucket='flatfiles', Prefix=prefix):
-  for obj in page['Contents']:
-    print(obj['Key'])
+    if 'Contents' in page:
+        for obj in page['Contents']:
+            print(obj['Key'])
 
-# Copy example
+# Download example
 # Specify the bucket name
 bucket_name = 'flatfiles'
 
@@ -50,5 +58,8 @@ local_file_name = object_key.split('/')[-1]
 local_file_path = './' + local_file_name
 
 # Download the file
+print(f"Downloading {object_key} to {local_file_path}")
 s3.download_file(bucket_name, object_key, local_file_path)
-   
+print("Download complete!")
+
+# Made with Bob

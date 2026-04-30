@@ -1,33 +1,30 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
+import axiosInstance from './api/axiosConfig';
 
-function OptionsData() {
+function OptionsData({ optionTicker, fromDate, toDate }) {
   const [optionsData, setOptionsData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-/**
- * Fetches the options data from Polygon API and updates the state accordingly.
- * On successful API call, sets `optionsData` to the results array and `error` to null.
- * On error, sets `error` to the error object and `optionsData` to null.
- * Sets `loading` to true while waiting for the API call to complete and false when done.
- */
+    /**
+     * Fetches the options data from Polygon API and updates the state accordingly.
+     * On successful API call, sets `optionsData` to the results array and `error` to null.
+     * On error, sets `error` to the error object and `optionsData` to null.
+     * Sets `loading` to true while waiting for the API call to complete and false when done.
+     */
     const fetchOptionsData = async () => {
       setLoading(true);
       setError(null);
       try {
-        const apiKey = 'kV6pjIifN6xz1IQTYd27kq8TYDfy66wU';
-        //process.env.REACT_APP_POLYGON_API_KEY; // Use environment variable!
-        const optionTicker = 'O:SPY251219C00650000'; // Option Ticker from the URL
         const multiplier = 1;
         const timespan = 'day';
-        const fromDate = '2025-02-24'; // From date from the URL
-        const toDate = '2025-02-25';   // To date from the URL
 
-        const apiUrl = `https://api.polygon.io/v2/aggs/ticker/${optionTicker}/range/${multiplier}/${timespan}/${fromDate}/${toDate}?apiKey=${apiKey}`;
-
-        const response = await axios.get(apiUrl);
+        const response = await axiosInstance.get(
+          `/v2/aggs/ticker/${optionTicker}/range/${multiplier}/${timespan}/${fromDate}/${toDate}`
+        );
+        
         if (response.data.status === 'OK') {
           setOptionsData(response.data.results);
         } else {
@@ -40,8 +37,10 @@ function OptionsData() {
       }
     };
 
-    fetchOptionsData();
-  }, []);
+    if (optionTicker && fromDate && toDate) {
+      fetchOptionsData();
+    }
+  }, [optionTicker, fromDate, toDate]);
 
   if (loading) {
     return <p>Loading options data...</p>;
@@ -57,8 +56,7 @@ function OptionsData() {
 
   return (
     <div>
-      <h2>Daily Aggregated Data for {optionsData[0]?.T || 'Option'}</h2>
-      <p>Option Ticker: {optionsData[0]?.ticker}</p>
+      <h2>Daily Aggregated Data for {optionTicker}</h2>
       <ul>
         {optionsData.map((dataPoint, index) => (
           <li key={index}>
@@ -72,4 +70,18 @@ function OptionsData() {
   );
 }
 
+OptionsData.propTypes = {
+  optionTicker: PropTypes.string,
+  fromDate: PropTypes.string,
+  toDate: PropTypes.string,
+};
+
+OptionsData.defaultProps = {
+  optionTicker: 'O:SPY251219C00650000',
+  fromDate: '2025-02-24',
+  toDate: '2025-02-25',
+};
+
 export default OptionsData;
+
+// Made with Bob

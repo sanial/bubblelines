@@ -1,0 +1,11 @@
+# Polygon.io Python client
+polygon-api-client>=1.12.0
+
+# AWS SDK for Python (for flat files access)
+boto3>=1.26.0
+
+# Data processing
+pandas>=2.0.0
+
+# Environment variable management
+python-dotenv>=1.0.0

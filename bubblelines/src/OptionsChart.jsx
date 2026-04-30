@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import * as echarts from 'echarts'; 
+import * as echarts from 'echarts';
 import ReactECharts from 'echarts-for-react';
 
 const data = [
