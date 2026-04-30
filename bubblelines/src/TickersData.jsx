@@ -1,63 +1,52 @@
-// src/components/TickersData.jsx
-
-import React, { useState, useEffect } from 'react';
+// src/hooks/useTickers.js
+import { useState, useEffect } from 'react';
 import axios from 'axios';
 
-const TickersData = () => {
-  const [tickers, setTickers] = useState([]);
-  const [nextUrl, setNextUrl] = useState(null);
+export function useTickers(search) {
+  const [options, setOptions] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
 
-  // Fetch a page of tickers (initial or next)
-  const fetchTickers = async (url = '/v3/reference/tickers') => {
+  useEffect(() => {
+    if (!search) {
+      setOptions([]);
+      return;
+    }
+    let cancel = false;
     setLoading(true);
-    setError(null);
-    try {
-      const params = {
+
+    axios.get('https://api.polygon.io/v3/reference/tickers', {
+      params: {
+        market: 'stocks',
+        search,
         active: true,
-        limit: 100,
         order: 'asc',
         sort: 'ticker',
-        apiKey: process.env.REACT_APP_POLYGON_API_KEY
-      };
-      const response = await axios.get(url, { params });
-      setTickers(prev => [...prev, ...response.data.results]);
-      setNextUrl(response.data.next_url);
-    } catch (err) {
-      setError(err.response?.data?.error || err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+        limit: 20,
+        apiKey: 'kV6pjIifN6xz1IQTYd27kq8TYDfy66wU'
+      }
+    })
+    .then(res => {
+      if (!cancel) {
+        setOptions(
+          (res.data.results || []).map(t => ({
+            label: `${t.ticker} — ${t.name}`,
+            ticker: t.ticker,
+            name: t.name,
+            exchange: t.primary_exchange,
+          }))
+        );
+      }
+    })
+    .catch(() => {
+      if (!cancel) setOptions([]);
+    })
+    .finally(() => {
+      if (!cancel) setLoading(false);
+    });
 
-  // Initial fetch
-  useEffect(() => {
-    fetchTickers();
-  }, []);
+    return () => { cancel = true; };
+  }, [search]);
 
-  return (
-    <div>
-      <h2>Tickers List</h2>
+  return { options, loading };
+}
 
-      {loading && <p>Loading tickers…</p>}
-      {error && <p style={{ color: 'red' }}>Error: {error}</p>}
-
-      <ul>
-        {tickers.map(t => (
-          <li key={t.ticker}>
-            <strong>{t.ticker}</strong> — {t.name} ({t.market})
-          </li>
-        ))}
-      </ul>
-
-      {nextUrl && !loading && (
-        <button onClick={() => fetchTickers(nextUrl)}>
-          Load More
-        </button>
-      )}
-    </div>
-  );
-};
-
-export default TickersData;

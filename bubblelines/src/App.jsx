@@ -10,17 +10,22 @@ import OptionsData from './OptionsData.jsx';
 import BubbleChart from './OptionsChart.jsx';
 import TestChart from './TestChart.jsx';
 import OptionsChart from './OptionsChart.jsx';
-import TickersData from './TickersData.jsx';  
+// import TickersData from './TickersData.jsx';
+import TickersSearch from './TickersSearch.jsx';  
+import BubbleAreaChart from './BubbleAreaChart.jsx';
+import OptionsWebSocketData from './OptionsWebSocketData.jsx';
 
 //'ws://127.0.0.1:8080'
 
 function App() {
   return (
     <div className="App">
-      <h1>Polygon.io Options Data</h1>
+      <h1>Polygon</h1>
+      {/* <OptionsWebSocketData /> */}
       {/* <OptionsData /> */}
       <OptionsChart />
-      <TickersData />
+      {/* <BubbleAreaChart /> */}
+      <TickersSearch />
       {/* <TestChart /> */}
     </div>
     
