@@ -9,12 +9,13 @@ const axiosInstance: AxiosInstance = axios.create({
 axiosInstance.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const apiKey = import.meta.env.VITE_POLYGON_API_KEY;
-    if (apiKey) {
-      config.params = {
-        ...config.params,
-        apiKey: apiKey,
-      };
+    if (!apiKey) {
+      throw new Error('VITE_POLYGON_API_KEY is required but not set in environment variables');
     }
+    config.params = {
+      ...config.params,
+      apiKey: apiKey,
+    };
     return config;
   },
   (error: AxiosError) => {

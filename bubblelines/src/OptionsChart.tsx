@@ -1,6 +1,6 @@
-import * as echarts from 'echarts'; 
+import * as echarts from 'echarts';
 import ReactECharts from 'echarts-for-react';
-import { EChartsOption } from 'echarts';
+import { EChartsOption, CallbackDataParams } from 'echarts/types/dist/shared';
 
 type DataPoint = [number, number, number, string, string];
 
@@ -93,8 +93,8 @@ const OptionsChart = (): JSX.Element => {
           focus: 'series',
           label: {
             show: true,
-            formatter: function (param: any) {
-              return param.data[3];
+            formatter: function (param: CallbackDataParams): string {
+              return Array.isArray(param.data) ? String(param.data[3]) : '';
             },
             position: 'top'
           }
@@ -126,8 +126,8 @@ const OptionsChart = (): JSX.Element => {
           focus: 'series',
           label: {
             show: true,
-            formatter: function (param: any) {
-              return param.data[3];
+            formatter: function (param: CallbackDataParams): string {
+              return Array.isArray(param.data) ? String(param.data[3]) : '';
             },
             position: 'top'
           }

@@ -8,18 +8,17 @@ interface OptionsDataProps {
   toDate?: string;
 }
 
-function OptionsData({ optionTicker, fromDate, toDate }: OptionsDataProps): JSX.Element {
+function OptionsData({
+  optionTicker = 'O:SPY251219C00650000',
+  fromDate = '2025-02-24',
+  toDate = '2025-02-25'
+}: OptionsDataProps): JSX.Element {
   const [optionsData, setOptionsData] = useState<AggregateBar[] | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    /**
-     * Fetches the options data from Polygon API and updates the state accordingly.
-     * On successful API call, sets `optionsData` to the results array and `error` to null.
-     * On error, sets `error` to the error object and `optionsData` to null.
-     * Sets `loading` to true while waiting for the API call to complete and false when done.
-     */
+    // Fetches daily aggregate data from Polygon API
     const fetchOptionsData = async (): Promise<void> => {
       setLoading(true);
       setError(null);
@@ -75,12 +74,6 @@ function OptionsData({ optionTicker, fromDate, toDate }: OptionsDataProps): JSX.
     </div>
   );
 }
-
-OptionsData.defaultProps = {
-  optionTicker: 'O:SPY251219C00650000',
-  fromDate: '2025-02-24',
-  toDate: '2025-02-25',
-};
 
 export default OptionsData;
 

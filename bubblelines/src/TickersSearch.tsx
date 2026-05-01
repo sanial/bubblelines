@@ -12,7 +12,7 @@ function useDebounce(value: string, delay: number): string {
   return debounced;
 }
 
-export default function TickerSearch(): JSX.Element {
+export default function TickersSearch(): JSX.Element {
   const [query, setQuery] = useState<string>('');
   const debouncedQuery = useDebounce(query, 400);
   const [tickers, setTickers] = useState<TickerResult[]>([]);
